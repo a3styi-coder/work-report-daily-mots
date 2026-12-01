@@ -118,6 +118,16 @@
         .alert-danger-mode { background-color: #fff5f5; color: var(--red); border: 1px solid #feb2b2; }
         .alert-success-mode { background-color: #f0fff4; color: var(--green); border: 1px solid #c6f6d5; }
         .alert-warning-mode { background-color: #fffaf0; color: #dd6b20; border: 1px solid #fbd38d; }
+        .day-completion { align-items: flex-start; }
+        .day-completion > i { margin-top: 2px; }
+        .day-completion .dc-body { flex: 1; min-width: 0; }
+        .missing-days { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+        .missing-days:empty { display: none; }
+        .missing-chip { border: 1px solid #feb2b2; background: #fff; color: #c53030; border-radius: 16px; padding: 4px 12px; font-size: 13px; font-weight: bold; font-family: inherit; cursor: pointer; }
+        .missing-chip:hover { background: #fed7d7; }
+        .missing-chip small { font-weight: normal; color: #9b2c2c; margin-left: 3px; }
+        .dc-hint { font-weight: normal; font-size: 12px; color: var(--muted); margin-top: 6px; }
+        th.missing-day-th { background-color: #fed7d7 !important; color: #c53030 !important; }
         .editing-banner { display: none; background: #fffbea; border: 1px solid #f6e05e; color: #744210; border-radius: 6px; padding: 8px 12px; font-size: 13px; font-weight: bold; margin-bottom: 12px; }
 
         /* ---------- รายการบันทึก (แทนตารางเดิม อ่านง่ายทั้งจอใหญ่และมือถือ) ---------- */
@@ -428,6 +438,15 @@
                 <span id="taskCompletionMsg">กำลังตรวจสอบข้อมูล...</span>
             </div>
 
+            <div id="dayCompletionBox" class="status-alert-box alert-success-mode day-completion">
+                <i class="fa-solid fa-calendar-check fa-lg"></i>
+                <div class="dc-body">
+                    <div id="dayCompletionMsg">กำลังตรวจสอบวันที่บันทึก...</div>
+                    <div id="missingDaysChips" class="missing-days"></div>
+                    <div id="dayCompletionHint" class="dc-hint"></div>
+                </div>
+            </div>
+
             <h4><i class="fa-solid fa-table-list"></i> สรุปรวมรายลักษณะงานตลอดเดือน</h4>
             <div class="scroll-table" style="margin-bottom: 18px;">
                 <table id="taskTotalsTable">
@@ -437,7 +456,7 @@
             </div>
 
             <h4><i class="fa-solid fa-table"></i> ตารางงานที่มอบหมาย/ส่งมอบ แยกตามลักษณะงานและวันที่</h4>
-            <p class="note">* ช่องสีทึบ ✖ คือวันหยุดเสาร์-อาทิตย์ และวันหยุดที่กำหนดเอง / <strong>เลื่อนตารางไปทางขวาเพื่อดูวันที่ถัดไป</strong></p>
+            <p class="note">* ช่องสีทึบ ✖ คือวันหยุดเสาร์-อาทิตย์ และวันหยุดที่กำหนดเอง / หัวคอลัมน์สีแดง ⚠ คือวันทำงานที่ยังไม่มีบันทึก / <strong>เลื่อนตารางไปทางขวาเพื่อดูวันที่ถัดไป</strong></p>
             <div class="scroll-table">
                 <table id="monthlySummaryTable" class="sticky-table">
                     <thead>
@@ -662,6 +681,8 @@
               keywords: ["อื่นๆ", "อื่น ๆ", "ได้รับมอบหมาย", "งานอื่น"] }
     };
     Object.keys(monthlyTasks).forEach(k => { monthlyTasks[k].name = `${k}. ${monthlyTasks[k].short}`; });
+    // เก็บค่าเริ่มต้นไว้ เพื่อรีเซ็ตทุกครั้งที่เปลี่ยนบัญชี (กันลักษณะงานของคนก่อนหน้าค้าง)
+    const DEFAULT_TASKS = JSON.parse(JSON.stringify(monthlyTasks));
 
     // =====================================================================
     // 🔁 การรองรับข้อมูลเก่า (ไม่แก้ไขหรือลบข้อมูลใน Firebase)
@@ -791,6 +812,13 @@
     }
 
     // ---------------------------- แท็บ / เดือน ----------------------------
+    window.goToMissingDay = function(dateStr) {
+        if (document.getElementById('editKey').value !== "-1") cancelEdit();   // ออกจากโหมดแก้ไขก่อน กันเขียนทับรายการเดิม
+        switchTab('entry');
+        document.getElementById('workDate').value = dateStr;
+        handleDateChange();
+    }
+
     window.switchTab = function(name) {
         ['entry', 'history', 'summary', 'word', 'settings', 'admin'].forEach(t => {
             document.getElementById('tab-' + t).classList.toggle('active', t === name);
@@ -1336,6 +1364,65 @@
             completionMsg.innerText = `⚠ เดือนนี้ทำได้ ${completedTaskIds.length}/${TASK_COUNT} ข้อ ยังไม่มีผลงานในข้อ: ${missingTaskIds.join(', ')}`;
         }
 
+        // 📅 ตรวจสอบว่าบันทึกครบทุก "วันทำงาน" ในเดือนนี้หรือไม่
+        // วันทำงาน = ไม่ใช่เสาร์-อาทิตย์/วันหยุดที่กำหนดเอง | "มีบันทึก" = มีรายการอย่างน้อย 1 รายการในวันนั้น
+        // เดือนปัจจุบันนับถึงวันนี้เท่านั้น (วันหลังจากนี้ยังไม่ถือว่าขาด) / เดือนในอนาคตยังไม่ตรวจ
+        {
+            const recordedDays = new Set();
+            dailyRecords.forEach(item => {
+                const dt = new Date(item.date);
+                if (dt.getFullYear() === year && dt.getMonth() === month) recordedDays.add(dt.getDate());
+            });
+            const todayStr = todayLocalISO();
+            const todayYM = todayStr.substring(0, 7);
+            const ym = `${year}-${pad2(month + 1)}`;
+            let lastCheckDay = daysInMonth;
+            if (ym > todayYM) lastCheckDay = 0;
+            else if (ym === todayYM) lastCheckDay = parseInt(todayStr.substring(8, 10), 10);
+
+            const holidaySet = new Set(holidays);
+            let workingDays = 0, recordedWorking = 0;
+            const missingDays = [];
+            for (let d = 1; d <= lastCheckDay; d++) {
+                if (holidaySet.has(d)) continue;
+                workingDays++;
+                if (recordedDays.has(d)) recordedWorking++; else missingDays.push(d);
+            }
+            const totalWorkingInMonth = Array.from({length: daysInMonth}, (_, i) => i + 1).filter(d => !holidaySet.has(d)).length;
+            const dayBox = document.getElementById('dayCompletionBox');
+            const dayMsg = document.getElementById('dayCompletionMsg');
+            const dayChips = document.getElementById('missingDaysChips');
+            const dayHint = document.getElementById('dayCompletionHint');
+            const wdNames = ['อา.', 'จ.', 'อ.', 'พ.', 'พฤ.', 'ศ.', 'ส.'];
+
+            if (lastCheckDay === 0) {
+                dayBox.className = 'status-alert-box alert-warning-mode day-completion';
+                dayMsg.innerText = `เดือนนี้ยังไม่ถึงกำหนด (มีวันทำงาน ${totalWorkingInMonth} วัน)`;
+                dayChips.innerHTML = '';
+                dayHint.innerText = '';
+            } else if (missingDays.length === 0) {
+                dayBox.className = 'status-alert-box alert-success-mode day-completion';
+                const isPartial = lastCheckDay < daysInMonth;
+                dayMsg.innerText = isPartial
+                    ? `✔ บันทึกครบทุกวันทำงานถึงวันนี้แล้ว (${recordedWorking}/${workingDays} วัน)`
+                    : `✔ บันทึกครบทุกวันทำงานของเดือนนี้แล้ว (${recordedWorking}/${workingDays} วัน)`;
+                dayChips.innerHTML = '';
+                dayHint.innerText = isPartial ? `เดือนนี้มีวันทำงานทั้งหมด ${totalWorkingInMonth} วัน (เหลืออีก ${totalWorkingInMonth - workingDays} วัน)` : '';
+            } else {
+                dayBox.className = 'status-alert-box alert-warning-mode day-completion';
+                dayMsg.innerText = `⚠ ยังไม่ได้บันทึก ${missingDays.length} วัน (บันทึกแล้ว ${recordedWorking}/${workingDays} วันทำงาน)`;
+                dayChips.innerHTML = missingDays.map(d => {
+                    const dow = new Date(year, month, d).getDay();
+                    const ds = `${year}-${pad2(month + 1)}-${pad2(d)}`;
+                    return `<button type="button" class="missing-chip" onclick="goToMissingDay('${ds}')" title="กดเพื่อไปบันทึกงานของวันนี้">${d}<small>(${wdNames[dow]})</small></button>`;
+                }).join('');
+                dayHint.innerText = lastCheckDay < daysInMonth
+                    ? `กดที่วันที่เพื่อไปบันทึกงานของวันนั้น • ตรวจสอบถึงวันนี้เท่านั้น (เดือนนี้มีวันทำงานทั้งหมด ${totalWorkingInMonth} วัน) • ถ้าวันไหนหยุดจริง ให้เพิ่มเป็นวันหยุดพิเศษในแท็บบันทึกงาน`
+                    : 'กดที่วันที่เพื่อไปบันทึกงานของวันนั้น • ถ้าวันไหนหยุดจริง ให้เพิ่มเป็นวันหยุดพิเศษในแท็บบันทึกงาน';
+            }
+            window.__missingDaySet = new Set(missingDays);
+        }
+
         // ตารางสรุปรวมรายลักษณะงาน
         let totalsHTML = '';
         for (let t = 1; t <= TASK_COUNT; t++) {
@@ -1352,8 +1439,9 @@
         headerStatus.innerHTML = '';
         for (let i = 1; i <= daysInMonth; i++) {
             const isHoliday = holidays.includes(i);
-            const holidayClass = isHoliday ? 'class="holiday-cell"' : '';
-            headerDays.innerHTML += `<th colspan="2" ${holidayClass}>วันที่ ${i}</th>`;
+            const isMissing = !isHoliday && window.__missingDaySet && window.__missingDaySet.has(i);
+            const holidayClass = isHoliday ? 'class="holiday-cell"' : (isMissing ? 'class="missing-day-th" title="ยังไม่ได้บันทึกงานวันนี้"' : '');
+            headerDays.innerHTML += `<th colspan="2" ${holidayClass}>วันที่ ${i}${isMissing ? ' ⚠' : ''}</th>`;
             headerStatus.innerHTML += `<th ${holidayClass}>มอบ</th><th ${holidayClass}>ส่ง</th>`;
         }
 
@@ -2003,6 +2091,7 @@ window.exportToWordMonthly = async function() {
 
     // ---------------------------- ตั้งค่าส่วนตัว / ลักษณะงานรายบัญชี ----------------------------
     function applyPersonalTasks(taskData) {
+        monthlyTasks = JSON.parse(JSON.stringify(DEFAULT_TASKS));
         let n = MIN_TASKS;
         if (taskData) Object.keys(taskData).forEach(k => {
             const i = parseInt(k, 10);
@@ -2144,6 +2233,7 @@ window.exportToWordMonthly = async function() {
             gate.style.display = 'flex'; accountBar.style.display = 'none';
             document.getElementById('tabBtn-admin').style.display = 'none';
             dailyRecords = []; customHolidays = [];
+            applyPersonalTasks(null); fillTaskSelect();
             return;
         }
         currentUsername = (user.email || '').split('@')[0].toLowerCase();
@@ -2156,6 +2246,7 @@ window.exportToWordMonthly = async function() {
             currentCertifierName = profile.certifierName || "";
             CERTIFIER_NAME = currentCertifierName;
             applyPersonalTasks(profile.tasks);
+            fillTaskSelect();   // วาด Dropdown / รายการลักษณะงานใหม่ตามของบัญชีนี้
             document.getElementById('profileDisplayName').value = currentDisplayName;
             document.getElementById('profileCertifier').value = currentCertifierName;
             document.getElementById('profileSupportWork').value = profile.supportWork || '';

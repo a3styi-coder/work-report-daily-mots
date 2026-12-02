@@ -278,6 +278,35 @@
             .excel-dropdown { left: 50%; right: auto; width: 85vw; max-width: 260px; }
             .card { padding: 12px; }
         }
+    
+        /* ---------- UX improvements: keep existing data model and document layout ---------- */
+        .ux-intro { margin: 0 0 14px; color: #526174; font-size: 14px; line-height: 1.65; }
+        .ux-help { display:block; margin:-8px 0 12px; color:#64748b; font-size:13px; line-height:1.55; }
+        .ux-section-help { margin:-5px 0 12px; color:#64748b; font-size:13px; line-height:1.6; }
+        .tab-btn { min-height:48px; }
+        .tab-btn:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, summary:focus-visible {
+            outline:3px solid rgba(49,130,206,.35); outline-offset:2px;
+        }
+        .ux-advanced { margin: 2px 0 14px; }
+        .ux-advanced > summary { color:#526174; font-size:13px; cursor:pointer; padding:7px 0; }
+        .ux-advanced .detail-keyhint { margin:4px 0 8px; }
+        .ux-advanced .detail-meta { margin-bottom:8px; }
+        .ux-advanced .pin-row { margin-bottom:6px; }
+        .ux-number-help { display:block; margin:-10px 0 12px; color:#64748b; font-size:12px; line-height:1.5; }
+        .ux-step-label { display:flex; align-items:center; gap:7px; }
+        .ux-step-label .ux-step { display:inline-flex; align-items:center; justify-content:center; width:22px; height:22px; border-radius:50%; background:#e8f1ff; color:#2459a6; font-size:12px; }
+        .ux-export-help { margin:0 0 7px; color:#64748b; font-size:12px; line-height:1.5; }
+        .ux-save-status { min-height:20px; margin:8px 0 0; font-size:13px; color:#526174; text-align:center; }
+        .ux-save-status[aria-live] { font-weight:600; }
+        .tab-panel .card > .ux-intro:first-of-type { margin-top:-4px; }
+        @media (max-width:767px) {
+            .tabs { grid-template-columns:repeat(2,minmax(0,1fr)); }
+            .tab-btn { min-height:54px; font-size:12px; }
+            .ux-intro, .ux-section-help { font-size:13px; }
+            .btn-row { flex-wrap:wrap; }
+            .btn-row .btn-prime { min-width:100%; }
+        }
+
     </style>
 </head>
 <body>
@@ -308,11 +337,11 @@
 
     <div class="sticky-top">
         <div class="tabs">
-            <button class="tab-btn active" id="tabBtn-entry" onclick="switchTab('entry')"><i class="fa-solid fa-pen-to-square"></i> บันทึกงาน</button>
-            <button class="tab-btn" id="tabBtn-history" onclick="switchTab('history')"><i class="fa-solid fa-list-check"></i> ประวัติการบันทึก</button>
-            <button class="tab-btn" id="tabBtn-summary" onclick="switchTab('summary')"><i class="fa-solid fa-chart-pie"></i> สรุปรายเดือน</button>
-            <button class="tab-btn" id="tabBtn-word" onclick="switchTab('word')"><i class="fa-solid fa-file-lines"></i> รายงานแบบ Word</button>
-            <button class="tab-btn" id="tabBtn-settings" onclick="switchTab('settings')"><i class="fa-solid fa-user-gear"></i> ตั้งค่าส่วนตัว</button>
+            <button class="tab-btn active" id="tabBtn-entry" onclick="switchTab('entry')" title="กรอกและบันทึกผลการปฏิบัติงานประจำวัน"><i class="fa-solid fa-pen-to-square"></i> บันทึกงาน</button>
+            <button class="tab-btn" id="tabBtn-history" onclick="switchTab('history')" title="ค้นหา ตรวจสอบ และแก้ไขรายการที่ผ่านมา"><i class="fa-solid fa-list-check"></i> ประวัติการบันทึก</button>
+            <button class="tab-btn" id="tabBtn-summary" onclick="switchTab('summary')" title="ดูยอดรวมและรายละเอียดงานของเดือนที่เลือก"><i class="fa-solid fa-chart-pie"></i> สรุปรายเดือน</button>
+            <button class="tab-btn" id="tabBtn-word" onclick="switchTab('word')" title="ตรวจสอบแบบรายงานและพิมพ์หรือบันทึกเป็น PDF"><i class="fa-solid fa-file-lines"></i> รายงานแบบ Word</button>
+            <button class="tab-btn" id="tabBtn-settings" onclick="switchTab('settings')" title="จัดการข้อมูลส่วนตัวและลักษณะงานของบัญชี"><i class="fa-solid fa-user-gear"></i> ตั้งค่าส่วนตัว</button>
             <button class="tab-btn" id="tabBtn-admin" onclick="switchTab('admin')" style="display:none"><i class="fa-solid fa-users-gear"></i> ผู้ดูแลระบบ</button>
         </div>
 
@@ -326,7 +355,7 @@
             <details class="export-menu" id="exportMenu">
                 <summary><i class="fa-solid fa-file-export"></i> ส่งออกเอกสาร</summary>
                 <div class="export-pop">
-                    <button class="btn-sheet" onclick="closeExportMenu(); exportToGoogleSheets()"><i class="fa-solid fa-file-excel"></i> Excel (CSV) ของเดือนที่ดู</button>
+                    <button class="btn-sheet" onclick="closeExportMenu(); exportToGoogleSheets()"><i class="fa-solid fa-file-excel"></i> ไฟล์ CSV สำหรับเปิดด้วย Excel (เดือนที่ดู)</button>
                     <button class="btn-word" onclick="closeExportMenu(); exportToWordMonthly()"><i class="fa-solid fa-file-word"></i> Word ทั้งเดือน</button>
                     <button class="btn-word" style="background-color:#3b6bb5;" onclick="closeExportMenu(); exportToWord()"><i class="fa-solid fa-file-word"></i> Word รายวัน <span id="exportDayLabel"></span></button>
                 </div>
@@ -339,42 +368,52 @@
         <div class="grid">
             <div class="card">
                 <h3><i class="fa-solid fa-pen-to-square"></i> บันทึกผลการปฏิบัติงานรายวัน</h3>
+                <p class="ux-intro">กรอกข้อมูลตามลำดับด้านล่าง แล้วกดปุ่มบันทึก ระบบจะนำข้อมูลไปแสดงในประวัติและสรุปรายเดือนโดยอัตโนมัติ</p>
                 <input type="hidden" id="editKey" value="-1">
                 <div class="editing-banner" id="editingBanner"><i class="fa-solid fa-pen"></i> กำลังแก้ไขรายการที่บันทึกไว้ — กด "ยืนยันการอัปเดต" เพื่อบันทึก หรือ "ยกเลิก" เพื่อออก</div>
 
-                <label for="workDate">วันที่ปฏิบัติงาน</label>
+                <label for="workDate"><span class="ux-step-label"><span class="ux-step">1</span> วันที่ปฏิบัติงาน</span></label>
                 <input type="date" id="workDate" lang="th" onchange="handleDateChange()">
+                <span class="ux-help">เลือกวันที่ที่ปฏิบัติงาน ระบบจะแจ้งให้ทราบหากเป็นวันหยุด</span>
 
                 <div id="liveDateAlertBox" class="status-alert-box alert-success-mode">
                     <i id="liveDateIcon" class="fa-solid fa-circle-check"></i>
                     <span id="liveDateMsg">ตรวจสอบสถานะวันทำการ...</span>
                 </div>
 
-                <label for="taskDetail">รายละเอียดงานที่ได้รับมอบหมาย</label>
-                <div class="detail-wrap"><textarea id="taskDetail" rows="3" placeholder="เช่น สนับสนุนการจัดทำ Infographic... (กด Shift + Enter เพื่อตัดบรรทัด)" oninput="autoMatchTask(); updateDetailHints()"></textarea></div>
-                <div class="detail-keyhint"><i class="fa-solid fa-keyboard"></i> ต้องการตัดบรรทัดเอง: กด <kbd>Shift</kbd> + <kbd>Enter</kbd> (บนมือถือกดปุ่มขึ้นบรรทัดใหม่) — ข้อความจะขึ้นบรรทัดใหม่ในไฟล์ Word ตรงตำแหน่งที่ตัดไว้</div>
-                <div class="detail-meta"><span id="lineCountHint"></span><span id="wordFontHint"></span></div>
-                <label class="pin-row"><input type="checkbox" id="pinLineBreaks"> <span>ตรึงการขึ้นบรรทัดในไฟล์ Word ให้ตรงกับที่เห็นในช่องนี้ (ไม่ต้องไปจัดบรรทัดใหม่ใน Word)</span></label>
+                <label for="taskDetail"><span class="ux-step-label"><span class="ux-step">2</span> รายละเอียดงานที่ปฏิบัติ</span></label>
+                <div class="detail-wrap"><textarea id="taskDetail" rows="3" placeholder="ตัวอย่าง: จัดทำเอกสารประกอบการประชุม ประสานงาน และสรุปผลการดำเนินงาน" oninput="autoMatchTask(); updateDetailHints()"></textarea></div>
+                <span class="ux-help">เขียนให้เข้าใจว่าได้รับมอบหมายอะไร และได้ดำเนินการอย่างไร</span>
+                <details class="ux-advanced">
+                    <summary><i class="fa-solid fa-sliders"></i> ตัวเลือกการจัดรูปแบบข้อความสำหรับ Word (ไม่จำเป็นต้องตั้งค่า)</summary>
+                    <div class="detail-keyhint"><i class="fa-solid fa-keyboard"></i> หากต้องการขึ้นบรรทัดใหม่เอง กด <kbd>Shift</kbd> + <kbd>Enter</kbd> (บนมือถือใช้ปุ่มขึ้นบรรทัดใหม่)</div>
+                    <div class="detail-meta"><span id="lineCountHint"></span><span id="wordFontHint"></span></div>
+                    <label class="pin-row"><input type="checkbox" id="pinLineBreaks"> <span>ตรึงการขึ้นบรรทัดในไฟล์ Word ให้ตรงกับที่เห็นในช่องนี้</span></label>
+                </details>
 
-                <label for="monthlyTaskID">ลักษณะงาน (เชื่อมไปยัง "รายงานรายเดือน")</label>
+                <label for="monthlyTaskID"><span class="ux-step-label"><span class="ux-step">3</span> ลักษณะงานที่เกี่ยวข้อง</span></label>
                 <select id="monthlyTaskID" onchange="updateTaskHint()"></select>
                 <div class="task-hint" id="taskFullText"></div>
+                <span class="ux-help">เลือกรายการที่ตรงกับงาน เพื่อให้ระบบจัดกลุ่มในรายงานรายเดือน</span>
 
+                <label><span class="ux-step-label"><span class="ux-step">4</span> จำนวนงาน</span></label>
                 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
                     <div>
-                        <label for="taskAssigned">จำนวนงานที่มอบ</label>
-                        <input type="number" id="taskAssigned" value="1" min="0">
+                        <label for="taskAssigned">จำนวนงานที่ได้รับมอบหมาย</label>
+                        <input type="number" id="taskAssigned" value="1" min="0" step="1" inputmode="numeric">
                     </div>
                     <div>
-                        <label for="taskDelivered">จำนวนงานที่ส่งมอบ</label>
-                        <input type="number" id="taskDelivered" value="1" min="0">
+                        <label for="taskDelivered">จำนวนงานที่ส่งมอบแล้ว</label>
+                        <input type="number" id="taskDelivered" value="1" min="0" step="1" inputmode="numeric">
                     </div>
                 </div>
+                <span class="ux-number-help">ระบุจำนวนงานของรายการนี้ เช่น ได้รับมอบหมาย 3 งาน และส่งมอบแล้ว 2 งาน</span>
 
                 <div class="btn-row">
-                    <button class="btn-prime" id="btnSubmit" onclick="saveTaskRow()"><i class="fa-solid fa-cloud-arrow-up"></i> บันทึกขึ้นระบบ Cloud</button>
+                    <button class="btn-prime" id="btnSubmit" onclick="saveTaskRow()"><i class="fa-solid fa-floppy-disk"></i> บันทึกผลการปฏิบัติงาน</button>
                     <button class="btn-light" id="btnCancelEdit" style="display:none;" onclick="cancelEdit()">ยกเลิก</button>
                 </div>
+                <p id="uxSaveStatus" class="ux-save-status" role="status" aria-live="polite"></p>
 
                 <details class="panel holiday-panel" style="margin-top: 16px;">
                     <summary><i class="fa-solid fa-calendar-minus"></i> กำหนดวันหยุดราชการเพิ่มเติมประจำเดือน</summary>
@@ -407,7 +446,8 @@
     <!-- ===================== แท็บ 2: ประวัติการบันทึก ===================== -->
     <section class="tab-panel" id="tab-history">
         <div class="card">
-            <h3><i class="fa-solid fa-list-check"></i> ประวัติการบันทึกบน Cloud <span id="historyTitleText" style="font-weight: normal; font-size: 14px; color: var(--muted);"></span></h3>
+            <h3><i class="fa-solid fa-list-check"></i> ประวัติการบันทึก <span id="historyTitleText" style="font-weight: normal; font-size: 14px; color: var(--muted);"></span></h3>
+            <p class="ux-section-help">ค้นหารายการที่เคยบันทึกได้จากคำในรายละเอียดงาน ข้อของลักษณะงาน หรือวันที่ และเลือกแสดงข้อมูลทุกเดือนได้</p>
             <div class="toolbar">
                 <input type="search" class="search" id="historySearch" placeholder="ค้นหาจากรายละเอียดงาน / ข้อ / วันที่" oninput="onHistorySearch()">
                 <label class="inline"><input type="checkbox" id="historyAllMonths" onchange="onHistoryAllMonthsChange()"> แสดงทุกเดือน</label>
@@ -421,6 +461,7 @@
     <section class="tab-panel" id="tab-summary">
         <div class="card">
             <h3><i class="fa-solid fa-chart-pie"></i> สรุปผลปริมาณงานตลอดทั้งเดือน <span id="monthlyTitleText" style="font-weight: normal;"></span></h3>
+            <p class="ux-section-help">เลือกเดือนจากแถบด้านบนเพื่อดูยอดรวม ตารางรายวัน และวันที่ยังไม่มีการบันทึก</p>
 
             <div class="summary-box-container">
                 <div class="summary-box bg-assigned">
@@ -502,6 +543,7 @@
     <section class="tab-panel" id="tab-word">
         <div class="wf-toolbar">
             <div class="wf-note"><b>แบบรายงานผลการปฏิบัติงานรายเดือน</b> — จำลองตามเอกสาร Word (10 ลักษณะงาน) ระบบนำงานที่บันทึกในเดือนที่เลือกมาใส่ในช่อง "งานที่มอบ / ส่งมอบ" ให้อัตโนมัติ ช่องสีเทา = วันหยุด</div>
+            <p class="ux-section-help">ตรวจสอบข้อมูลในแบบรายงานก่อนพิมพ์ หรือใช้เมนู “ส่งออกเอกสาร” ด้านบนเพื่อสร้างไฟล์ Word</p>
             <button class="btn-word" onclick="printWordForm()"><i class="fa-solid fa-print"></i> พิมพ์ / บันทึกเป็น PDF</button>
         </div>
         <div id="wfWrap"><div id="wfPages" class="wf-root"></div></div>
@@ -510,6 +552,7 @@
     <section class="tab-panel" id="tab-settings">
         <div class="card">
             <h3><i class="fa-solid fa-user-gear"></i> ตั้งค่าข้อมูลส่วนตัว</h3>
+            <p class="ux-intro">ตั้งค่าส่วนนี้เมื่อเข้าใช้งานครั้งแรก หรือเมื่อมีข้อมูลที่ต้องการแก้ไข ไม่จำเป็นต้องทำทุกครั้งที่บันทึกงาน</p>
             <p class="note">ข้อมูลในหน้านี้ใช้เฉพาะบัญชีที่เข้าสู่ระบบ รายการลักษณะงาน (10–15 ข้อ) และชื่อผู้รับรองจะแยกจากผู้ใช้งานคนอื่น</p>
             <label for="profileDisplayName">ชื่อ–นามสกุลผู้ปฏิบัติงาน</label>
             <input id="profileDisplayName" type="text" readonly>
@@ -792,10 +835,10 @@
             alertMsg.innerText = "วันทำการปกติ (สามารถบันทึกภาระงานได้)";
             submitBtn.disabled = false;
             if (editKey === "-1") {
-                submitBtn.innerHTML = `<i class="fa-solid fa-cloud-arrow-up"></i> บันทึกขึ้นระบบ Cloud`;
+                submitBtn.innerHTML = `<i class="fa-solid fa-floppy-disk"></i> บันทึกผลการปฏิบัติงาน`;
                 submitBtn.style.backgroundColor = "#3182ce";
             } else {
-                submitBtn.innerHTML = `<i class="fa-solid fa-floppy-disk"></i> ยืนยันการอัปเดตบน Cloud`;
+                submitBtn.innerHTML = `<i class="fa-solid fa-floppy-disk"></i> ยืนยันการอัปเดต`;
                 submitBtn.style.backgroundColor = "#d69e2e";
             }
         }
@@ -889,44 +932,78 @@
     }
 
     // ---------------------------- บันทึก / แก้ไข / ลบ ----------------------------
-    window.saveTaskRow = function() {
+    window.saveTaskRow = async function() {
         const dateVal = document.getElementById('workDate').value;
         const detail = document.getElementById('taskDetail').value;
         const taskId = document.getElementById('monthlyTaskID').value;
-        const assigned = parseInt(document.getElementById('taskAssigned').value) || 0;
-        const delivered = parseInt(document.getElementById('taskDelivered').value) || 0;
+        const assigned = parseInt(document.getElementById('taskAssigned').value, 10) || 0;
+        const delivered = parseInt(document.getElementById('taskDelivered').value, 10) || 0;
         const editKey = document.getElementById('editKey').value;
+        const submitButton = document.getElementById('btnSubmit');
+        const saveStatus = document.getElementById('uxSaveStatus');
 
         if (!dateVal) { alert("กรุณาเลือกวันที่ปฏิบัติงานก่อนครับ"); return; }
         if (isDateHoliday(dateVal)) {
-            alert("ระบบไม่อนุญาตให้บันทึกภาระงานลงในวันหยุดราชการครับ");
+            alert("วันที่เลือกเป็นวันหยุด ระบบจึงไม่อนุญาตให้บันทึกงานในวันนี้");
             return;
         }
-        if (!detail.trim()) { alert("กรุณากรอกรายละเอียดงานก่อนครับ!"); return; }
+        if (!detail.trim()) { alert("กรุณาระบุรายละเอียดงานก่อนบันทึก"); document.getElementById('taskDetail').focus(); return; }
+        if (!taskId) { alert("กรุณาเลือกลักษณะงานที่เกี่ยวข้องก่อนบันทึก"); document.getElementById('monthlyTaskID').focus(); return; }
+        if (assigned < 0 || delivered < 0) { alert("จำนวนงานต้องไม่เป็นค่าติดลบ"); return; }
 
         // taskVer = 2 คือเลขข้อตามรายการลักษณะงาน 10 ข้อ (ข้อมูลเก่าไม่มีฟิลด์นี้ และจะถูกแปลงตอนแสดงผล)
+        // คงชื่อฟิลด์และโครงสร้างข้อมูลเดิม เพื่อให้เข้ากันได้กับข้อมูลที่บันทึกไว้แล้ว
         const rowData = { date: dateVal, detail: detail, taskId: String(taskId), taskVer: TASK_SCHEMA_VERSION, assigned: assigned, delivered: delivered };
         const isEditing = editKey !== "-1";
+        const originalButtonHTML = submitButton ? submitButton.innerHTML : "";
 
-        let op;
-        if (!isEditing) {
-            op = push(userDbRef('dailyRecords'), rowData);
-        } else {
-            op = update(userDbRef(`dailyRecords/${editKey}`), rowData);
-            document.getElementById('editKey').value = "-1";
-            setEditingUI(false);
+        if (submitButton) {
+            submitButton.disabled = true;
+            submitButton.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> กำลังบันทึกข้อมูล...';
         }
-        Promise.resolve(op).catch(err => {
-            console.error(err);
-            alert("บันทึกขึ้น Cloud ไม่สำเร็จ: " + (err && err.message ? err.message : err));
-        });
+        if (saveStatus) saveStatus.textContent = "กำลังบันทึกข้อมูล กรุณารอสักครู่";
 
-        currentViewingYearMonth = dateVal.substring(0, 7);
-        document.getElementById('taskDetail').value = "";
-        updateDetailHints();
-        renderAllTables();
-        checkSelectedDateValidity();
-        showSaveToast(isEditing ? "✅ แก้ไขข้อมูลเรียบร้อยแล้ว" : "✅ บันทึกข้อมูลขึ้น Cloud เรียบร้อยแล้ว");
+        try {
+            if (!isEditing) {
+                await push(userDbRef('dailyRecords'), rowData);
+            } else {
+                await update(userDbRef(`dailyRecords/${editKey}`), rowData);
+            }
+
+            // ล้างฟอร์มและปิดสถานะแก้ไขเมื่อ Firebase ยืนยันการบันทึกแล้วเท่านั้น
+            if (isEditing) {
+                document.getElementById('editKey').value = "-1";
+                setEditingUI(false);
+            }
+            currentViewingYearMonth = dateVal.substring(0, 7);
+            document.getElementById('taskDetail').value = "";
+            updateDetailHints();
+            renderAllTables();
+            checkSelectedDateValidity();
+            if (saveStatus) saveStatus.textContent = "บันทึกข้อมูลเรียบร้อยแล้ว";
+            showSaveToast(isEditing ? "✅ แก้ไขข้อมูลเรียบร้อยแล้ว" : "✅ บันทึกข้อมูลเรียบร้อยแล้ว");
+        } catch (err) {
+            console.error(err);
+            const message = err && err.message ? err.message : String(err);
+            if (saveStatus) saveStatus.textContent = "บันทึกไม่สำเร็จ ข้อมูลที่กรอกยังคงอยู่ กรุณาลองอีกครั้ง";
+            alert("บันทึกข้อมูลไม่สำเร็จ: " + message + "\nข้อมูลที่กรอกยังคงอยู่ กรุณาตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง");
+        } finally {
+            if (submitButton) {
+                // คืนสถานะปุ่มตามวันที่และโหมดแก้ไขจริง ไม่เปิดปุ่มในวันหยุดโดยไม่ตั้งใจ
+                const stillEditing = document.getElementById('editKey').value !== "-1";
+                const selectedDate = document.getElementById('workDate').value;
+                submitButton.disabled = !!selectedDate && isDateHoliday(selectedDate);
+                if (stillEditing) {
+                    submitButton.innerHTML = '<i class="fa-solid fa-floppy-disk"></i> ยืนยันการอัปเดต';
+                } else {
+                    submitButton.innerHTML = '<i class="fa-solid fa-floppy-disk"></i> บันทึกผลการปฏิบัติงาน';
+                }
+                // หากเกิดข้อผิดพลาด ให้คืนข้อความปุ่มเดิมของโหมดนั้นตาม checkSelectedDateValidity
+                if (saveStatus && saveStatus.textContent.startsWith("บันทึกไม่สำเร็จ")) {
+                    submitButton.innerHTML = originalButtonHTML;
+                }
+            }
+        }
     }
 
     function setEditingUI(isEditing) {

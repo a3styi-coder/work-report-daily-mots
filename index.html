@@ -327,7 +327,10 @@
         .task-picker-search>i{color:#64748b}.task-picker-search input{border:0!important;outline:0!important;box-shadow:none!important;min-width:0;flex:1;padding:10px 0!important;font-size:16px!important}.task-picker-search button{border:0;background:transparent;color:#3269b1;font-weight:700;padding:8px;cursor:pointer}
         .task-picker-count{font-size:12px;color:#64748b;margin:10px 22px 6px}
         .task-picker-results{overflow:auto;padding:0 22px 16px;overscroll-behavior:contain;min-height:100px}
-        .task-picker-item{border:1px solid #e2e8f0;border-radius:11px;margin:8px 0;background:#fff;overflow:hidden}
+        .task-picker-item{border:1px solid #e2e8f0;border-radius:11px;margin:8px 0;background:#fff;overflow:hidden;cursor:pointer;transition:border-color .15s,background .15s,box-shadow .15s}
+        .task-picker-item:hover{border-color:#8fb4e3;background:#f8fbff}
+        .task-picker-item:focus-visible{outline:3px solid rgba(49,130,206,.3);outline-offset:2px}
+        .task-picker-item.is-selected{box-shadow:0 0 0 1px rgba(52,117,197,.08)}
         .task-picker-item.is-selected{border-color:#3475c5;background:#f5f9ff}
         .task-picker-item-top{display:flex;align-items:flex-start;gap:10px;padding:12px}
         .task-picker-item-main{flex:1;min-width:0}.task-picker-item-number{font-size:11px;font-weight:700;color:#3269b1;margin-bottom:4px}
@@ -1233,7 +1236,7 @@
             const selected = taskPickerPendingId === item.id;
             const expanded = taskPickerExpandedId === item.id;
             const preview = item.full.length > 115 ? item.full.slice(0,115).trimEnd() + '…' : item.full;
-            return `<article class="task-picker-item ${selected?'is-selected':''} ${expanded?'is-expanded':''}" data-task-id="${item.id}">
+            return `<article class="task-picker-item ${selected?'is-selected':''} ${expanded?'is-expanded':''}" data-task-id="${item.id}" role="button" tabindex="0" aria-label="เลือก ลักษณะงานข้อ ${item.id}">
                 <div class="task-picker-item-top"><div class="task-picker-item-main"><div class="task-picker-item-number">ลักษณะงานข้อ ${item.id}</div><div class="task-picker-item-title">${esc(preview)}</div></div>
                 <div class="task-picker-item-actions"><button type="button" onclick="toggleTaskPickerDetail('${item.id}')">${expanded?'ย่อรายละเอียด':'อ่านทั้งหมด'}</button><button type="button" class="task-picker-item-select" onclick="chooseTaskPickerItem('${item.id}')">${selected?'เลือกแล้ว':'เลือกงานนี้'}</button></div></div>
                 <div class="task-picker-item-detail">${esc(item.full)}</div></article>`;
@@ -2469,6 +2472,23 @@ window.exportToWordMonthly = async function() {
   const search = document.getElementById('taskPickerSearch');
   const overlay = document.getElementById('taskPickerDialog');
   if (search) search.addEventListener('input', () => window.renderTaskPickerResults && window.renderTaskPickerResults());
+  const results = document.getElementById('taskPickerResults');
+  // แตะพื้นที่ใดก็ได้ของการ์ดเพื่อเลือกรายการ ยกเว้นปุ่มอ่าน/ย่อรายละเอียด
+  if (results) {
+    results.addEventListener('click', event => {
+      if (event.target.closest('button')) return;
+      const card = event.target.closest('.task-picker-item[data-task-id]');
+      if (card) window.chooseTaskPickerItem(card.dataset.taskId);
+    });
+    results.addEventListener('keydown', event => {
+      if (event.target.closest('button')) return;
+      const card = event.target.closest('.task-picker-item[data-task-id]');
+      if (card && (event.key === 'Enter' || event.key === ' ')) {
+        event.preventDefault();
+        window.chooseTaskPickerItem(card.dataset.taskId);
+      }
+    });
+  }
   if (overlay) overlay.addEventListener('click', event => { if (event.target === overlay) window.closeTaskPicker(); });
   document.addEventListener('keydown', event => { if (event.key === 'Escape' && overlay?.classList.contains('is-open')) window.closeTaskPicker(); });
 })();

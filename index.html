@@ -307,6 +307,43 @@
             .btn-row .btn-prime { min-width:100%; }
         }
 
+    
+        /* Search + expandable task picker: long descriptions, desktop and mobile */
+        .task-picker-trigger{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;background:#fff;border:1px solid #cbd5e1;border-radius:10px;padding:12px 14px;color:#172033;min-height:58px;cursor:pointer}
+        .task-picker-trigger:hover{border-color:#3975c6;background:#f8fbff}
+        .task-picker-trigger-copy{display:flex;flex-direction:column;gap:4px;min-width:0}
+        .task-picker-trigger-copy strong{font-size:15px;line-height:1.4;overflow-wrap:anywhere}
+        .task-picker-trigger-copy small{font-size:12px;color:#64748b;line-height:1.4}
+        .task-picker-trigger>i{color:#3269b1;font-size:18px;flex:none}
+        .task-picker-overlay{display:none;position:fixed;inset:0;z-index:10000;background:rgba(15,23,42,.58);padding:20px;align-items:center;justify-content:center}
+        .task-picker-overlay.is-open{display:flex}
+        .task-picker-panel{width:min(680px,100%);max-height:min(86vh,850px);display:flex;flex-direction:column;background:#fff;border-radius:16px;box-shadow:0 24px 70px rgba(0,0,0,.25);overflow:hidden}
+        .task-picker-header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:20px 22px 12px;border-bottom:1px solid #e5eaf1}
+        .task-picker-header h2{font-size:19px;margin:0 0 4px;color:#172033}.task-picker-header p{margin:0;color:#64748b;font-size:13px}
+        .task-picker-close{width:40px;height:40px;border:0;border-radius:10px;background:#f1f5f9;color:#334155;font-size:18px;cursor:pointer;flex:none}
+        .task-picker-search-label{padding:14px 22px 6px;font-size:13px;font-weight:700;color:#334155}
+        .task-picker-search{display:flex;align-items:center;gap:9px;margin:0 22px;border:1px solid #cbd5e1;border-radius:10px;padding:0 12px;min-height:48px}
+        .task-picker-search:focus-within{border-color:#3975c6;box-shadow:0 0 0 3px rgba(57,117,198,.13)}
+        .task-picker-search>i{color:#64748b}.task-picker-search input{border:0!important;outline:0!important;box-shadow:none!important;min-width:0;flex:1;padding:10px 0!important;font-size:16px!important}.task-picker-search button{border:0;background:transparent;color:#3269b1;font-weight:700;padding:8px;cursor:pointer}
+        .task-picker-count{font-size:12px;color:#64748b;margin:10px 22px 6px}
+        .task-picker-results{overflow:auto;padding:0 22px 16px;overscroll-behavior:contain;min-height:100px}
+        .task-picker-item{border:1px solid #e2e8f0;border-radius:11px;margin:8px 0;background:#fff;overflow:hidden}
+        .task-picker-item.is-selected{border-color:#3475c5;background:#f5f9ff}
+        .task-picker-item-top{display:flex;align-items:flex-start;gap:10px;padding:12px}
+        .task-picker-item-main{flex:1;min-width:0}.task-picker-item-number{font-size:11px;font-weight:700;color:#3269b1;margin-bottom:4px}
+        .task-picker-item-title{font-size:14px;line-height:1.55;color:#1e293b;overflow-wrap:anywhere}
+        .task-picker-item-actions{display:flex;flex-direction:column;gap:6px;flex:none}
+        .task-picker-item-actions button{border:1px solid #d5dfeb;border-radius:8px;background:#fff;color:#315f9c;padding:7px 9px;font-size:12px;cursor:pointer;white-space:nowrap}
+        .task-picker-item-detail{display:none;padding:0 12px 12px 12px;color:#475569;font-size:13px;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere}
+        .task-picker-item.is-expanded .task-picker-item-detail{display:block}
+        .task-picker-item.is-expanded .task-picker-item-title{font-weight:700}
+        .task-picker-item-select{background:#edf4ff!important;border-color:#b9d0ef!important;font-weight:700}
+        .task-picker-empty{padding:28px 12px;text-align:center;color:#64748b;font-size:14px;line-height:1.6}
+        .task-picker-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 22px calc(12px + env(safe-area-inset-bottom));border-top:1px solid #e5eaf1;background:#fff}
+        .task-picker-footer span{font-size:12px;color:#64748b;line-height:1.4}.task-picker-footer .btn-prime{min-height:44px;white-space:nowrap}
+        .task-picker-trigger:focus-visible,.task-picker-close:focus-visible,.task-picker-item button:focus-visible,.task-picker-search button:focus-visible{outline:3px solid rgba(49,130,206,.35);outline-offset:2px}
+        @media(max-width:767px){.task-picker-overlay{padding:0;align-items:stretch}.task-picker-panel{width:100%;height:100%;max-height:100%;border-radius:0;padding-top:env(safe-area-inset-top)}.task-picker-header{padding:16px}.task-picker-search-label{padding:12px 16px 6px}.task-picker-search{margin:0 16px}.task-picker-count{margin:10px 16px 6px}.task-picker-results{padding:0 16px 12px}.task-picker-item-top{padding:13px 11px}.task-picker-item-actions button{padding:9px 10px;min-height:40px}.task-picker-footer{padding:12px 16px calc(14px + env(safe-area-inset-bottom))}.task-picker-footer .btn-prime{min-width:125px}.task-picker-footer span{max-width:45%}}
+
     </style>
 </head>
 <body>
@@ -355,7 +392,6 @@
             <details class="export-menu" id="exportMenu">
                 <summary><i class="fa-solid fa-file-export"></i> ส่งออกเอกสาร</summary>
                 <div class="export-pop">
-                    <button class="btn-sheet" onclick="closeExportMenu(); exportToGoogleSheets()"><i class="fa-solid fa-file-excel"></i> ไฟล์ CSV สำหรับเปิดด้วย Excel (เดือนที่ดู)</button>
                     <button class="btn-word" onclick="closeExportMenu(); exportToWordMonthly()"><i class="fa-solid fa-file-word"></i> Word ทั้งเดือน</button>
                     <button class="btn-word" style="background-color:#3b6bb5;" onclick="closeExportMenu(); exportToWord()"><i class="fa-solid fa-file-word"></i> Word รายวัน <span id="exportDayLabel"></span></button>
                 </div>
@@ -391,10 +427,14 @@
                     <label class="pin-row"><input type="checkbox" id="pinLineBreaks"> <span>ตรึงการขึ้นบรรทัดในไฟล์ Word ให้ตรงกับที่เห็นในช่องนี้</span></label>
                 </details>
 
-                <label for="monthlyTaskID"><span class="ux-step-label"><span class="ux-step">3</span> ลักษณะงานที่เกี่ยวข้อง</span></label>
-                <select id="monthlyTaskID" onchange="updateTaskHint()"></select>
-                <div class="task-hint" id="taskFullText"></div>
-                <span class="ux-help">เลือกรายการที่ตรงกับงาน เพื่อให้ระบบจัดกลุ่มในรายงานรายเดือน</span>
+                <label for="taskPickerOpen"><span class="ux-step-label"><span class="ux-step">3</span> ลักษณะงานที่เกี่ยวข้อง</span></label>
+                <select id="monthlyTaskID" onchange="updateTaskHint()" aria-hidden="true" tabindex="-1" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none"></select>
+                <button type="button" class="task-picker-trigger" id="taskPickerOpen" onclick="openTaskPicker()" aria-haspopup="dialog" aria-controls="taskPickerDialog">
+                    <span class="task-picker-trigger-copy"><strong id="taskPickerTitle">เลือกลักษณะงาน</strong><small id="taskPickerSubtitle">ค้นหาและอ่านรายละเอียดก่อนเลือก</small></span>
+                    <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                </button>
+                <div class="task-hint" id="taskFullText" aria-live="polite"></div>
+                <span class="ux-help">ค้นหาด้วยคำบางส่วน แล้วแตะรายการเพื่ออ่านรายละเอียดและเลือก</span>
 
                 <label><span class="ux-step-label"><span class="ux-step">4</span> จำนวนงาน</span></label>
                 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
@@ -723,7 +763,7 @@
               full: "ปฏิบัติงานหรือสนับสนุนการปฏิบัติงานอื่น ๆ ตามที่ได้รับมอบหมาย",
               keywords: ["อื่นๆ", "อื่น ๆ", "ได้รับมอบหมาย", "งานอื่น"] }
     };
-    Object.keys(monthlyTasks).forEach(k => { monthlyTasks[k].name = `${k}. ${monthlyTasks[k].short}`; });
+    Object.keys(monthlyTasks).forEach(k => { monthlyTasks[k].name = `${k}. ${monthlyTasks[k].full || monthlyTasks[k].short}`; });
     // เก็บค่าเริ่มต้นไว้ เพื่อรีเซ็ตทุกครั้งที่เปลี่ยนบัญชี (กันลักษณะงานของคนก่อนหน้าค้าง)
     const DEFAULT_TASKS = JSON.parse(JSON.stringify(monthlyTasks));
 
@@ -961,7 +1001,7 @@
             return;
         }
         if (!detail.trim()) { alert("กรุณาระบุรายละเอียดงานก่อนบันทึก"); document.getElementById('taskDetail').focus(); return; }
-        if (!taskId) { alert("กรุณาเลือกลักษณะงานที่เกี่ยวข้องก่อนบันทึก"); document.getElementById('monthlyTaskID').focus(); return; }
+        if (!taskId) { alert("กรุณาเลือกลักษณะงานที่เกี่ยวข้องก่อนบันทึก"); document.getElementById('taskPickerOpen').focus(); return; }
         if (assigned < 0 || delivered < 0) { alert("จำนวนงานต้องไม่เป็นค่าติดลบ"); return; }
 
         // taskVer = 2 คือเลขข้อตามรายการลักษณะงาน 10 ข้อ (ข้อมูลเก่าไม่มีฟิลด์นี้ และจะถูกแปลงตอนแสดงผล)
@@ -1120,40 +1160,120 @@
     }
 
     // ---------------------------- ลักษณะงาน: ตัวเลือก / เชื่อมโยงอัตโนมัติ ----------------------------
+    function getTaskDescription(task) {
+        if (!task) return '';
+        return String(task.full || task.short || '').trim();
+    }
+
+    let taskPickerPendingId = '';
+    let taskPickerExpandedId = '';
+
     function fillTaskSelect() {
         const sel = document.getElementById('monthlyTaskID');
-        let html = '';
-        for (let t = 1; t <= TASK_COUNT; t++) {
-            html += `<option value="${t}">ข้อ ${t}: ${esc(monthlyTasks[t].short)}</option>`;
-        }
+        let html = '<option value="" selected disabled>กรุณาเลือกลักษณะงาน</option>';
+        for (let t = 1; t <= TASK_COUNT; t++) html += `<option value="${t}">ข้อ ${t}: ${esc(getTaskDescription(monthlyTasks[t]))}</option>`;
         sel.innerHTML = html;
-
         let refHtml = '';
-        for (let t = 1; t <= TASK_COUNT; t++) {
-            refHtml += `<li value="${t}">${esc(monthlyTasks[t].full)}</li>`;
-        }
+        for (let t = 1; t <= TASK_COUNT; t++) refHtml += `<li value="${t}">${esc(monthlyTasks[t].full)}</li>`;
         document.getElementById('taskReferenceList').innerHTML = refHtml;
         updateTaskHint();
+        renderTaskPickerResults();
     }
 
     window.updateTaskHint = function() {
-        const id = document.getElementById('monthlyTaskID').value;
+        const sel = document.getElementById('monthlyTaskID');
+        const id = sel.value;
         const box = document.getElementById('taskFullText');
-        if (box && monthlyTasks[id]) box.innerHTML = `<b>ข้อ ${id}:</b> ${esc(monthlyTasks[id].full)}`;
+        const title = document.getElementById('taskPickerTitle');
+        const subtitle = document.getElementById('taskPickerSubtitle');
+        if (box) box.innerHTML = monthlyTasks[id] ? `<b>ข้อ ${id}:</b> ${esc(monthlyTasks[id].full)}` : '';
+        if (title) title.textContent = monthlyTasks[id] ? `ข้อ ${id}: ${getTaskDescription(monthlyTasks[id])}` : 'เลือกลักษณะงาน';
+        if (subtitle) subtitle.textContent = monthlyTasks[id] ? 'แตะเพื่อเปลี่ยนลักษณะงาน' : 'ค้นหาและอ่านรายละเอียดก่อนเลือก';
+        const trigger = document.getElementById('taskPickerOpen');
+        if (trigger) trigger.setAttribute('aria-label', monthlyTasks[id] ? `ลักษณะงานข้อ ${id}: ${getTaskDescription(monthlyTasks[id])} กดเพื่อเปลี่ยน` : 'เลือกลักษณะงาน');
     }
 
+    window.openTaskPicker = function() {
+        const overlay = document.getElementById('taskPickerDialog');
+        taskPickerPendingId = document.getElementById('monthlyTaskID').value || '';
+        taskPickerExpandedId = taskPickerPendingId;
+        overlay.classList.add('is-open');
+        overlay.setAttribute('aria-hidden', 'false');
+        document.body.style.overflow = 'hidden';
+        document.getElementById('taskPickerSearch').value = '';
+        renderTaskPickerResults();
+        document.getElementById('taskPickerSearch').focus();
+    };
+
+    window.closeTaskPicker = function() {
+        const overlay = document.getElementById('taskPickerDialog');
+        overlay.classList.remove('is-open');
+        overlay.setAttribute('aria-hidden', 'true');
+        document.body.style.overflow = '';
+        document.getElementById('taskPickerOpen')?.focus();
+    };
+
+    window.clearTaskPickerSearch = function() {
+        const input = document.getElementById('taskPickerSearch'); input.value = ''; input.focus(); renderTaskPickerResults();
+    };
+
+    window.renderTaskPickerResults = function() {
+        const host = document.getElementById('taskPickerResults');
+        if (!host) return;
+        const query = (document.getElementById('taskPickerSearch')?.value || '').trim().toLocaleLowerCase('th');
+        const matches = [];
+        for (let i = 1; i <= TASK_COUNT; i++) {
+            const full = getTaskDescription(monthlyTasks[i]);
+            const haystack = `${i} ${full} ${monthlyTasks[i].short || ''}`.toLocaleLowerCase('th');
+            if (!query || haystack.includes(query)) matches.push({id:String(i), full});
+        }
+        const count = document.getElementById('taskPickerCount');
+        if (count) count.textContent = query ? `พบ ${matches.length} จาก ${TASK_COUNT} รายการ` : `มีลักษณะงานทั้งหมด ${TASK_COUNT} รายการ`;
+        host.innerHTML = matches.length ? matches.map(item => {
+            const selected = taskPickerPendingId === item.id;
+            const expanded = taskPickerExpandedId === item.id;
+            const preview = item.full.length > 115 ? item.full.slice(0,115).trimEnd() + '…' : item.full;
+            return `<article class="task-picker-item ${selected?'is-selected':''} ${expanded?'is-expanded':''}" data-task-id="${item.id}">
+                <div class="task-picker-item-top"><div class="task-picker-item-main"><div class="task-picker-item-number">ลักษณะงานข้อ ${item.id}</div><div class="task-picker-item-title">${esc(preview)}</div></div>
+                <div class="task-picker-item-actions"><button type="button" onclick="toggleTaskPickerDetail('${item.id}')">${expanded?'ย่อรายละเอียด':'อ่านทั้งหมด'}</button><button type="button" class="task-picker-item-select" onclick="chooseTaskPickerItem('${item.id}')">${selected?'เลือกแล้ว':'เลือกงานนี้'}</button></div></div>
+                <div class="task-picker-item-detail">${esc(item.full)}</div></article>`;
+        }).join('') : '<div class="task-picker-empty"><i class="fa-solid fa-magnifying-glass" style="font-size:24px;display:block;margin-bottom:8px"></i>ไม่พบลักษณะงานที่ตรงกับคำค้นหา<br>ลองใช้คำที่สั้นลงหรือคำอื่น</div>';
+        const confirm = document.getElementById('taskPickerConfirm');
+        if (confirm) confirm.disabled = !taskPickerPendingId;
+        const note = document.getElementById('taskPickerSelectedNote');
+        if (note) note.textContent = taskPickerPendingId ? `เลือกงานข้อ ${taskPickerPendingId} แล้ว` : 'กรุณาเลือกรายการงาน';
+    };
+
+    window.toggleTaskPickerDetail = function(id) {
+        taskPickerExpandedId = taskPickerExpandedId === String(id) ? '' : String(id);
+        renderTaskPickerResults();
+    };
+
+    window.chooseTaskPickerItem = function(id) {
+        taskPickerPendingId = String(id);
+        taskPickerExpandedId = String(id);
+        renderTaskPickerResults();
+    };
+
+    window.confirmTaskPicker = function() {
+        if (!taskPickerPendingId || !monthlyTasks[taskPickerPendingId]) return;
+        document.getElementById('monthlyTaskID').value = taskPickerPendingId;
+        updateTaskHint();
+        closeTaskPicker();
+    };
+
     window.autoMatchTask = function() {
-        const text = document.getElementById('taskDetail').value.toLowerCase();
+        const text = document.getElementById('taskDetail').value.toLocaleLowerCase('th');
         if (!text) return;
         for (let id in monthlyTasks) {
-            let match = monthlyTasks[id].keywords.some(keyword => text.includes(keyword.toLowerCase()));
+            let match = monthlyTasks[id].keywords.some(keyword => text.includes(keyword.toLocaleLowerCase('th')));
             if (match) {
                 document.getElementById('monthlyTaskID').value = id;
                 updateTaskHint();
                 break;
             }
         }
-    }
+    };
 
     // ---------------------------- รายการบันทึก (วันที่เลือก / ประวัติ) ----------------------------
     function recordCardHTML(item) {
@@ -1507,7 +1627,7 @@
         let totalsHTML = '';
         for (let t = 1; t <= TASK_COUNT; t++) {
             const a = taskTotals[t].assigned, dv = taskTotals[t].delivered;
-            totalsHTML += `<tr title="${esc(monthlyTasks[t].full)}"><td><b>${t}</b></td><td>${esc(monthlyTasks[t].short)}</td><td>${a || ''}</td><td>${dv || ''}</td><td>${(a || dv) ? Math.max(0, a - dv) : ''}</td></tr>`;
+            totalsHTML += `<tr><td><b>${t}</b></td><td style="text-align:left;white-space:normal;min-width:280px;max-width:520px;overflow-wrap:anywhere;">${esc(getTaskDescription(monthlyTasks[t]))}</td><td>${a || ''}</td><td>${dv || ''}</td><td>${(a || dv) ? Math.max(0, a - dv) : ''}</td></tr>`;
         }
         totalsHTML += `<tr class="total-row"><td colspan="2">รวมทั้งเดือน</td><td>${currentMonthAssignedTotal}</td><td>${currentMonthDeliveredTotal}</td><td>${Math.max(0, currentMonthAssignedTotal - currentMonthDeliveredTotal)}</td></tr>`;
         document.getElementById('taskTotalsBody').innerHTML = totalsHTML;
@@ -1528,7 +1648,7 @@
         const tbody = document.getElementById('monthlyTableBody');
         tbody.innerHTML = '';
         for (let t = 1; t <= TASK_COUNT; t++) {
-            let rowHTML = `<tr><td class="text-left freeze-col" style="font-weight: bold;" title="${esc(monthlyTasks[t].full)}">${t}. ${esc(monthlyTasks[t].short)}</td>`;
+            let rowHTML = `<tr><td class="text-left freeze-col" style="font-weight:bold;white-space:normal;overflow-wrap:anywhere;min-width:300px;max-width:440px;">${t}. ${esc(getTaskDescription(monthlyTasks[t]))}</td>`;
             for (let d = 1; d <= daysInMonth; d++) {
                 if (holidays.includes(d)) {
                     rowHTML += `<td class="holiday-cell">✖</td><td class="holiday-cell">✖</td>`;
@@ -1601,43 +1721,6 @@
                 </tr>
             `;
         });
-    }
-
-    // ---------------------------- ส่งออก Excel (CSV) ----------------------------
-    window.exportToGoogleSheets = function() {
-        const selectedMonthStr = currentViewingYearMonth;
-
-        const parts = selectedMonthStr.split('-');
-        const targetYear = parseInt(parts[0]);
-        const targetMonth = parseInt(parts[1]) - 1;
-
-        const filteredRecords = dailyRecords.filter(item => {
-            const d = new Date(item.date);
-            return d.getFullYear() === targetYear && d.getMonth() === targetMonth;
-        });
-
-        if (filteredRecords.length === 0) {
-            alert(`ไม่พบข้อมูลที่จะส่งออกในเดือน ${monthNamesThai[targetMonth]} พ.ศ. ${targetYear + 543} ครับ`);
-            return;
-        }
-
-        const sortedRecords = filteredRecords.sort((a, b) => new Date(a.date) - new Date(b.date));
-        let csvContent = "\ufeffวันที่ปฏิบัติงาน,เชื่อมโยงข้อรายงานรายเดือน,รายละเอียดภาระงานที่ปฏิบัติจริง,จำนวนงานที่มอบ,จำนวนงานที่ส่งมอบ\n";
-        let totalAssigned = 0; let totalDelivered = 0;
-
-        sortedRecords.forEach(item => {
-            totalAssigned += item.assigned; totalDelivered += item.delivered;
-            csvContent += `${formatDate(item.date)},ข้อที่ ${item.taskNo},"${item.detail.replace(/"/g, '""')}",${item.assigned},${item.delivered}\n`;
-        });
-        csvContent += `,,รวมผลงานสะสมตลอดทั้งเดือนนี้,${totalAssigned},${totalDelivered}\n`;
-
-        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-        const link = document.createElement("a");
-        link.setAttribute("href", URL.createObjectURL(blob));
-        link.setAttribute("download", `รายงานผลงาน_${monthNamesThai[targetMonth]}_${targetYear+543}.csv`);
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
     }
 
     // ---------------------------- ให้การตัดบรรทัดตรงกับช่อง "งานที่มอบหมาย" ใน Word ----------------------------
@@ -2176,7 +2259,7 @@ window.exportToWordMonthly = async function() {
         let n = MIN_TASKS;
         if (taskData) Object.keys(taskData).forEach(k => {
             const i = parseInt(k, 10);
-            if (i > n && i <= MAX_TASKS && taskData[k] && taskData[k].short) n = i;
+            if (i > n && i <= MAX_TASKS && taskData[k] && (taskData[k].full || taskData[k].short)) n = i;
         });
         setTaskCount(n);
         if (!taskData) return;
@@ -2186,32 +2269,30 @@ window.exportToWordMonthly = async function() {
                 if (typeof saved.short === 'string' && saved.short.trim()) monthlyTasks[i].short = saved.short.trim();
                 if (typeof saved.full === 'string' && saved.full.trim()) monthlyTasks[i].full = saved.full.trim();
             }
-            monthlyTasks[i].name = `${i}. ${monthlyTasks[i].short}`;
+            monthlyTasks[i].name = `${i}. ${getTaskDescription(monthlyTasks[i])}`;
         }
     }
 
     function readEditorDraft() {
         const host = document.getElementById('personalTaskEditor');
-        const n = host ? host.querySelectorAll('[id^="taskShort"]').length : 0;
-        return Array.from({length: n}, (_, i) => ({
-            short: document.getElementById(`taskShort${i + 1}`).value,
-            full: document.getElementById(`taskFull${i + 1}`).value
-        }));
+        const n = host ? host.querySelectorAll('[id^="taskFull"]').length : 0;
+        return Array.from({length: n}, (_, i) => {
+            const full = document.getElementById(`taskFull${i + 1}`).value;
+            return { short: full, full }; // เก็บ short เป็นค่าเผื่อระบบ/ข้อมูลรุ่นเก่า แต่ไม่แสดงให้ผู้ใช้
+        });
     }
 
     function renderPersonalTaskEditor(draft) {
         const host = document.getElementById('personalTaskEditor');
         if (!host) return;
-        const items = draft || Array.from({length: TASK_COUNT}, (_, i) => ({ short: monthlyTasks[i + 1].short, full: monthlyTasks[i + 1].full }));
+        const items = draft || Array.from({length: TASK_COUNT}, (_, i) => ({ full: getTaskDescription(monthlyTasks[i + 1]) }));
         const cnt = document.getElementById('personalTaskCount'); if (cnt) cnt.textContent = items.length;
         host.innerHTML = items.map((t, idx) => {
             const n = idx + 1;
             return `<div class="card" style="margin:10px 0;padding:12px;border:1px solid var(--line-strong)">
                 <b>ลักษณะงานข้อ ${n}</b>
-                <label for="taskShort${n}">ชื่อย่อของลักษณะงาน</label>
-                <input id="taskShort${n}" maxlength="180" value="${esc(t.short)}">
                 <label for="taskFull${n}">รายละเอียดลักษณะงาน</label>
-                <textarea id="taskFull${n}" rows="3">${esc(t.full)}</textarea>
+                <textarea id="taskFull${n}" rows="4" placeholder="กรอกรายละเอียดลักษณะงานให้ชัดเจน">${esc(t.full || '')}</textarea>
             </div>`;
         }).join('') + `<div class="btn-row">
             <button class="btn-prime" type="button" onclick="addPersonalTask()" ${items.length >= MAX_TASKS ? 'disabled' : ''}>+ เพิ่มลักษณะงาน</button>
@@ -2240,10 +2321,9 @@ window.exportToWordMonthly = async function() {
         const tasks = {};
         const N = readEditorDraft().length;
         for (let i = 1; i <= N; i++) {
-            const short = document.getElementById(`taskShort${i}`).value.trim();
             const full = document.getElementById(`taskFull${i}`).value.trim();
-            if (!short || !full) { alert(`กรุณากรอกชื่อย่อและรายละเอียดลักษณะงานข้อ ${i} ให้ครบ`); return; }
-            tasks[i] = { short, full };
+            if (!full) { alert(`กรุณากรอกรายละเอียดลักษณะงานข้อ ${i} ให้ครบ`); return; }
+            tasks[i] = { short: full, full }; // เก็บชื่อย่อเดิมในรูปแบบ compatibility โดยใช้รายละเอียดเต็มแทน
         }
         const status = document.getElementById('profileSaveStatus');
         status.textContent = 'กำลังบันทึก...';
@@ -2252,7 +2332,7 @@ window.exportToWordMonthly = async function() {
             currentCertifierName = certifier; CERTIFIER_NAME = certifier;
             currentSupportWork = supportWork;
             setTaskCount(N);
-            for (let i = 1; i <= N; i++) { monthlyTasks[i].short = tasks[i].short; monthlyTasks[i].full = tasks[i].full; monthlyTasks[i].name = `${i}. ${tasks[i].short}`; }
+            for (let i = 1; i <= N; i++) { monthlyTasks[i].short = tasks[i].full; monthlyTasks[i].full = tasks[i].full; monthlyTasks[i].name = `${i}. ${tasks[i].full}`; }
             fillTaskSelect(); renderAllTables(); renderWordForm();
             status.textContent = 'บันทึกการตั้งค่าส่วนตัวเรียบร้อยแล้ว';
         } catch (err) {
@@ -2274,7 +2354,7 @@ window.exportToWordMonthly = async function() {
                 const taskMap = profile.tasks || {};
                 const recordRows = Object.values(records).sort((a,b)=>String(a.date||'').localeCompare(String(b.date||''))).map(rec => {
                     const task = taskMap[rec.taskId] || {};
-                    return `<tr><td>${esc(rec.date || '')}</td><td>${esc(task.short || ('ข้อ ' + (rec.taskId || '')))}</td><td>${esc(rec.detail || '')}</td><td>${Number(rec.assigned)||0}</td><td>${Number(rec.delivered)||0}</td></tr>`;
+                    return `<tr><td>${esc(rec.date || '')}</td><td>${esc(task.full || task.short || ('ข้อ ' + (rec.taskId || '')))}</td><td>${esc(rec.detail || '')}</td><td>${Number(rec.assigned)||0}</td><td>${Number(rec.delivered)||0}</td></tr>`;
                 }).join('');
                 return `<details style="border:1px solid #d8e0ea;border-radius:8px;padding:10px;margin:10px 0"><summary style="cursor:pointer;font-weight:700">${esc(name)} (${esc(profile.username || '')}) — ${Object.keys(records).length} รายการ</summary><p>ผู้รับรอง: ${esc(profile.certifierName || 'ยังไม่กำหนด')}</p><div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse"><thead><tr><th>วันที่</th><th>ลักษณะงาน</th><th>รายละเอียด</th><th>งานที่มอบ</th><th>ส่งมอบ</th></tr></thead><tbody>${recordRows || '<tr><td colspan="5">ยังไม่มีรายการบันทึก</td></tr>'}</tbody></table></div></details>`;
             });
@@ -2368,6 +2448,30 @@ window.exportToWordMonthly = async function() {
     document.getElementById('customHolidayInput').value = initialDate;
     renderAllTables();
     checkSelectedDateValidity();
+</script>
+
+<div class="task-picker-overlay" id="taskPickerDialog" role="dialog" aria-modal="true" aria-labelledby="taskPickerDialogTitle" aria-hidden="true">
+  <section class="task-picker-panel">
+    <header class="task-picker-header">
+      <div><h2 id="taskPickerDialogTitle">เลือกลักษณะงาน</h2><p>ค้นหาหรือเปิดอ่านรายละเอียดก่อนเลือก</p></div>
+      <button type="button" class="task-picker-close" onclick="closeTaskPicker()" aria-label="ปิดหน้าต่าง"><i class="fa-solid fa-xmark"></i></button>
+    </header>
+    <label class="task-picker-search-label" for="taskPickerSearch">ค้นหาลักษณะงาน</label>
+    <div class="task-picker-search"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><input id="taskPickerSearch" type="search" placeholder="พิมพ์คำที่เกี่ยวข้อง เช่น ตัวชี้วัด" autocomplete="off"><button type="button" id="taskPickerClear" onclick="clearTaskPickerSearch()" aria-label="ล้างคำค้นหา">ล้าง</button></div>
+    <p class="task-picker-count" id="taskPickerCount" aria-live="polite"></p>
+    <div class="task-picker-results" id="taskPickerResults"></div>
+    <footer class="task-picker-footer"><span id="taskPickerSelectedNote">ยังไม่ได้เลือกรายการใหม่</span><button type="button" class="btn-prime" id="taskPickerConfirm" onclick="confirmTaskPicker()" disabled>ยืนยันการเลือก</button></footer>
+  </section>
+</div>
+
+<script>
+(function initTaskPickerUX(){
+  const search = document.getElementById('taskPickerSearch');
+  const overlay = document.getElementById('taskPickerDialog');
+  if (search) search.addEventListener('input', () => window.renderTaskPickerResults && window.renderTaskPickerResults());
+  if (overlay) overlay.addEventListener('click', event => { if (event.target === overlay) window.closeTaskPicker(); });
+  document.addEventListener('keydown', event => { if (event.key === 'Escape' && overlay?.classList.contains('is-open')) window.closeTaskPicker(); });
+})();
 </script>
 </body>
 </html>
